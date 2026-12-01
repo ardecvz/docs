@@ -67,11 +67,11 @@ onMounted(() => {
         <dl class="pro-stats">
           <div>
             <dt>Median speed-up</dt>
-            <dd>2.4x <span>vs 1.8x with TestProf alone</span></dd>
+            <dd>2.7x <span>vs 2.0x with TestProf alone</span></dd>
           </div>
           <div>
             <dt>Rails apps where TestPro wins</dt>
-            <dd>11 of 12</dd>
+            <dd>12 of 12</dd>
           </div>
           <div>
             <dt>Starts at</dt>

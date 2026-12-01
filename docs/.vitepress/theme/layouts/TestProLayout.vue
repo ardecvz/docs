@@ -2,25 +2,24 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import TestProCalculator from '../components/TestProCalculator.vue'
 
-// Eval bench results: geometric mean speed-up of 3 trials per app and arm.
 const benchResults = [
-  { app: 'Mastodon (models)', alone: 3.59, pro: 3.84 },
-  { app: 'Mastodon (requests)', alone: 2.22, pro: 2.48 },
-  { app: 'Discourse (jobs and integrity)', alone: 2.74, pro: 2.15 },
-  { app: 'Forem (models)', alone: 1.53, pro: 1.73 },
-  { app: 'Forem (admin requests)', alone: 2.04, pro: 2.57 },
-  { app: 'Forem (system specs)', alone: 2.55, pro: 2.91 },
-  { app: 'Redmine 7 (Rails 8.1, unit tests)', alone: 2.09, pro: 3.47 },
-  { app: 'Redmine 5 (Rails 6.1, unit tests)', alone: 1.16, pro: 1.68 },
-  { app: 'Lobsters (whole suite)', alone: 1.22, pro: 1.45 },
-  { app: 'Consul (models)', alone: 1.62, pro: 2.36 },
-  { app: 'HCB (models)', alone: 1.48, pro: 2.20 },
-  { app: 'Evil Martians CRM (whole suite)', alone: 1.02, pro: 4.44 },
+  { app: 'Mastodon (models)', alone: 3.74, pro: 5.10 },
+  { app: 'Mastodon (requests)', alone: 2.39, pro: 2.63 },
+  { app: 'Discourse (jobs and integrity)', alone: 2.29, pro: 2.80 },
+  { app: 'Forem (models)', alone: 1.50, pro: 2.18 },
+  { app: 'Forem (admin requests)', alone: 1.96, pro: 3.14 },
+  { app: 'Forem (system specs)', alone: 2.21, pro: 3.42 },
+  { app: 'Redmine 7 (Rails 8.1, unit tests)', alone: 2.11, pro: 3.56 },
+  { app: 'Redmine 5 (Rails 6.1, unit tests)', alone: 1.20, pro: 1.65 },
+  { app: 'Lobsters (whole suite)', alone: 1.17, pro: 1.42 },
+  { app: 'Consul (models)', alone: 1.71, pro: 2.11 },
+  { app: 'HCB (models)', alone: 1.41, pro: 2.33 },
+  { app: 'Evil Martians CRM (whole suite)', alone: 2.95, pro: 5.01 },
 ]
 
-const AXIS_MAX = 5
+const AXIS_MAX = 6
 const AXIS_MIN = 1
-const ticks = [1, 2, 3, 4, 5]
+const ticks = [1, 2, 3, 4, 5, 6]
 const position = (value: number) => `${((value - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * 100}%`
 const span = (value: number) => `${(value / (AXIS_MAX - AXIS_MIN)) * 100}%`
 const times = (value: number, digits = 2) => `${value.toFixed(digits)}x`
@@ -38,7 +37,7 @@ const ahead = benchResults.filter((result) => result.pro > result.alone)
 const best = benchResults.reduce((top, result) => (result.pro / result.alone > top.pro / top.alone ? result : top))
 const gain = (result: (typeof benchResults)[number]) => `${Math.round((result.pro / result.alone - 1) * 100)}%`
 // Median agent minutes per run.
-const agentMinutes = { alone: 40, pro: 34 }
+const agentMinutes = { alone: 40, pro: 41 }
 
 // Cyber week: 50% off the first year until the end of 11 Dec 2026, Pacific time.
 const PROMO_ENDS_AT = Date.parse('2026-12-12T08:00:00Z')
@@ -118,7 +117,7 @@ const goToPricing = () => {
 const faq = [
   { q: 'What do I install, and what does it work with?', a: 'Rails apps with RSpec or Minitest, and Claude Code, Codex, Cursor, OpenCode or any other MCP client. TestPro is a private gem from GitHub Packages: after you buy, we email your access token and install steps within one business day. Install it on each developer\'s machine, or in your Gemfile for the whole team. Running test-pro install sets up your agent, and the agent installs anything else it needs.' },
   { q: 'Will it break my tests or change my app?', a: 'No test is skipped or removed and no assertion is weakened. Each fix is kept only after the suite passes with it. Fixes stay on the test side: test config, spec support, factories and specs. App code changes only when the app\'s behavior stays the same, for example a setting that applies in tests only, and the summary lists every app change. Tests that already failed before the run are recorded as known failures, and flaky ones are listed in the summary.' },
-  { q: 'How long does a run take?', a: 'As long as you allow. Without a budget, the agent gets about 15 times your suite\'s run time, 30 minutes at least, and starts wrapping up at 80% of it. In our benchmark a run took 34 minutes on average.' },
+  { q: 'How long does a run take?', a: 'As long as you allow. Without a budget, the agent gets about 15 times your suite\'s run time, 30 minutes at least, and starts wrapping up at 90% of it. In our benchmark a run took 41 minutes on average.' },
   { q: 'Does my code leave my machine?', a: 'The gem sends nothing anywhere. The whole catalog ships inside the gem, so your agent reads it locally. Your agent\'s model provider sees what it always sees.' },
   { q: 'What if my suite is already fast?', a: 'Run it once: it follows TestProf\'s own profiling flow and shows whether there is time left to win. If it finds nothing worth keeping, ask for the refund.' },
   { q: 'Why pay every year, and what if I don\'t renew?', a: 'Your app keeps moving: new gems, Rails upgrades, new kinds of tests. Each new version of the gem brings new causes and fixes to the catalog, so a rerun after an upgrade or a burst of new specs finds what changed. If you don\'t renew, everything the runs produced stays in your repo: the fixes, the summaries and the project skill. New versions need an active subscription: your token stops working a month after it ends.' },
