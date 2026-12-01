@@ -195,8 +195,8 @@ const faq = [
         <div class="story-body">
           <p>We started TestProf in 2017, after meeting the same slow test suite in project after project at Evil Martians. We collected the fixes into an open-source toolbox, and the first client suite we used it on got five times faster.</p>
           <p>Since then we've used it on suites like Power Home Remodeling's, which went from 53 to 11 minutes in two weeks, and Whop's, which we cut in half twice as it grew from 11,000 to 30,000 examples.</p>
-          <p>This year we saw something new: once a team hands code writing to agents, the suite grows faster than anyone can optimize it, and every agent pays for a slow suite on every task. So we wrote down what we know, 40 causes of slow Rails tests and how to fix each one, in a form your agent can use. TestProf stays free and open source.</p>
-          <p class="story-sign">Vladimir Dementyev and the TestProf team at Evil Martians</p>
+          <p>This year we saw something new: once a team hands code writing to agents, the suite grows faster than anyone can optimize it, and every agent pays for a slow suite on every task. So we wrote down what we know, 40 causes of slow Rails tests (and growing) and how to fix each one, in a form your agent can use. TestProf stays free and open source.</p>
+          <p class="story-sign">- Vladimir Dementyev and the TestProf team at Evil Martians</p>
         </div>
       </div>
     </section>
@@ -218,7 +218,7 @@ test-pro install</code></pre>
             <p class="get-step">2. Ask your agent</p>
             <pre class="get-code"><code>&gt; Our test suite is slow.
   Make it faster.</code></pre>
-            <p>The agent checks your code against 40 known causes of slow Rails tests, runs TestProf's profilers and measures every fix before it keeps it. You set the time budget.</p>
+            <p>The agent checks your code against 40+ known causes of slow Rails tests, runs TestProf's profilers and measures every fix before it keeps it. You set the time budget.</p>
           </div>
           <div class="card">
             <p class="get-step">3. Review the branch</p>
@@ -272,7 +272,7 @@ test-pro install</code></pre>
                       }"
                     ></span>
                     <span class="dot dot-alone" :style="{ left: position(result.alone) }"></span>
-                    <span class="dot dot-pro" :style="{ left: position(result.pro) }"></span>
+                    <span class="dot dot-pro" :class="{ 'dot-near': Math.abs(result.pro - result.alone) < 0.2 }" :style="{ left: position(result.pro) }"></span>
                   </span>
                 </td>
               </tr>
@@ -1037,6 +1037,11 @@ test-pro install</code></pre>
   box-shadow: 0 0 0 2px var(--vp-c-bg);
 }
 
+/* Values this close overlap: no halo, so the hollow dot's outline stays visible */
+.dot-near {
+  box-shadow: none;
+}
+
 /* Stats */
 .stats {
   display: grid;
@@ -1461,6 +1466,16 @@ test-pro install</code></pre>
 }
 
 /* What you get */
+.get-steps .card {
+  min-width: 0;
+}
+
+@media (min-width: 641px) {
+  .get-code {
+    min-height: calc(3 * 1.6em + 24px);
+  }
+}
+
 .get-steps .card p {
   margin-top: 12px;
 }
@@ -1757,12 +1772,8 @@ test-pro install</code></pre>
   color: var(--vp-c-text-1);
 }
 
-.stats {
-  justify-items: start;
-}
-
 .stat {
-  text-align: left;
+  text-align: center;
 }
 
 .stat-value {
@@ -1771,7 +1782,17 @@ test-pro install</code></pre>
 }
 
 .sprint-stats {
-  margin: 56px 0 0;
+  margin: 56px auto 0;
+}
+
+.sprint-stats .stat-value {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .sprint-stats {
+    grid-template-columns: 1fr;
+  }
 }
 
 .sprint-stats dt a {

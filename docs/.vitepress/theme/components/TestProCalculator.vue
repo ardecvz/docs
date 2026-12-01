@@ -272,7 +272,7 @@ const paybackWeeks = computed(() =>
 
 
 .calc {
-  align-items: start;
+  align-items: stretch;
 }
 
 .calc-details {
