@@ -210,7 +210,9 @@ const faq = [
           <div class="card">
             <p class="get-step">1. Install</p>
             <pre class="get-code"><code>gem install test-pro \
+  -v "&gt;= 0.1" \
   --source &lt;your private URL&gt;
+cd your-app
 test-pro install</code></pre>
             <p>Sets up Claude Code, Codex, Cursor or OpenCode: the TestPro MCP server and its skill. Or add the gem to your Gemfile for the whole team.</p>
           </div>
@@ -1470,12 +1472,6 @@ test-pro install</code></pre>
   min-width: 0;
 }
 
-@media (min-width: 641px) {
-  .get-code {
-    min-height: calc(3 * 1.6em + 24px);
-  }
-}
-
 .get-steps .card p {
   margin-top: 12px;
 }
@@ -1495,6 +1491,8 @@ test-pro install</code></pre>
   font-family: var(--vp-font-family-mono);
   font-size: 0.8rem;
   line-height: 1.6;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 
 .get-list {
