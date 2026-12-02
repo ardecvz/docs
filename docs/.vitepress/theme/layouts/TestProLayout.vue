@@ -41,19 +41,14 @@ const gain = (result: (typeof benchResults)[number]) => `${Math.round((result.pr
 const agentMinutes = { alone: 40, pro: 34 }
 
 // Cyber week: 50% off the first year until the end of 11 Dec 2026, Pacific time.
-// Checked again in the browser, so the regular prices come back without a rebuild.
 const PROMO_ENDS_AT = Date.parse('2026-12-12T08:00:00Z')
 const promoActive = ref(Date.now() < PROMO_ENDS_AT)
 
-// Launch: 1 Dec 2026, midnight Pacific. The hero stamp reads "New" from then on.
-const LAUNCH_AT = Date.parse('2026-12-01T08:00:00Z')
-const launched = ref(Date.now() >= LAUNCH_AT)
 onMounted(() => {
   promoActive.value = Date.now() < PROMO_ENDS_AT
-  launched.value = Date.now() >= LAUNCH_AT
 })
 
-// Stripe Payment Links, one per plan (yearly subscriptions). Paste the live URLs here.
+// Stripe Payment Links, one per plan (yearly subscriptions).
 // During cyber week the link pre-fills the promotion code; Stripe checks its expiry too.
 const CHECKOUT = {
   starter: 'https://buy.stripe.com/cNi14n7KUeHc8tM8hSdUY04',
@@ -77,7 +72,6 @@ const clip = [
   { kind: 'done', text: 'Tests 4.6x faster: 3:32 -> 0:46, all green' },
 ]
 const clipStep = ref(0)
-// The timer in the terminal bar runs from the baseline to the result as the steps appear.
 const CLIP_FROM = 212
 const CLIP_TO = 46
 const timerText = computed(() => {
@@ -143,7 +137,7 @@ const faq = [
         <div class="hero-copy">
           <span class="title" aria-hidden="true">
             TestPro<span class="f">f</span>
-            <span class="stamp" @animationstart="playClip">{{ launched ? 'New' : 'Early access' }}</span>
+            <span class="stamp" @animationstart="playClip">New</span>
           </span>
 
           <h1>Your coding agents run your tests 3 to 10 times per task. Make them twice as fast.</h1>
@@ -542,7 +536,7 @@ test-pro install</code></pre>
   to { max-width: 0; }
 }
 
-/* Early access stamp */
+/* Stamp */
 .stamp {
   position: absolute;
   left: calc(100% + 14px);
@@ -1039,7 +1033,6 @@ test-pro install</code></pre>
   box-shadow: 0 0 0 2px var(--vp-c-bg);
 }
 
-/* Values this close overlap: no halo, so the hollow dot's outline stays visible */
 .dot-near {
   box-shadow: none;
 }
@@ -1528,7 +1521,6 @@ test-pro install</code></pre>
   font-size: 0.9rem;
 }
 
-/* Review fixes, 27 Nov */
 .title {
   font-size: 2.25rem;
 }
@@ -1697,7 +1689,6 @@ test-pro install</code></pre>
   }
 }
 
-/* Linear review, 27 Nov: one grid, one type scale, space over lines, one accent */
 .hero-inner {
   max-width: 960px;
   grid-template-columns: 1fr 420px;
@@ -1873,7 +1864,6 @@ test-pro install</code></pre>
   display: inline;
 }
 
-/* Spacing compromise and reading size, 27 Nov */
 .band {
   padding: 96px 24px;
 }
@@ -1899,7 +1889,6 @@ test-pro install</code></pre>
   color: var(--vp-c-text-2);
 }
 
-/* Dark mode review */
 .dark .terminal {
   background-color: #0f0d12;
   border-color: #3a3242;
