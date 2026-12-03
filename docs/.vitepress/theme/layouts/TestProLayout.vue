@@ -36,8 +36,8 @@ const speedups = {
 const ahead = benchResults.filter((result) => result.pro > result.alone)
 const best = benchResults.reduce((top, result) => (result.pro / result.alone > top.pro / top.alone ? result : top))
 const gain = (result: (typeof benchResults)[number]) => `${Math.round((result.pro / result.alone - 1) * 100)}%`
-// Median agent minutes per run.
-const agentMinutes = { alone: 40, pro: 41 }
+const overAlone = benchResults.map((result) => result.pro / result.alone)
+const percentOver = (ratio: number) => `+${Math.round((ratio - 1) * 100)}%`
 
 // Cyber week: 50% off the first year until the end of 11 Dec 2026, Pacific time.
 const PROMO_ENDS_AT = Date.parse('2026-12-12T08:00:00Z')
@@ -292,10 +292,10 @@ test-pro install</code></pre>
             </dd>
           </div>
           <div class="stat">
-            <dt>Agent time per run</dt>
+            <dt>Faster than TestProf alone</dt>
             <dd>
-              <span class="stat-value">{{ agentMinutes.pro }} min</span>
-              <span class="stat-note">vs. TestProf only: {{ agentMinutes.alone }} min</span>
+              <span class="stat-value">{{ percentOver(medianOf(overAlone)) }}</span>
+              <span class="stat-note">median, up to {{ percentOver(Math.max(...overAlone)) }}</span>
             </dd>
           </div>
         </dl>

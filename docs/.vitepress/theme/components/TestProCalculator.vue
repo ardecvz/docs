@@ -5,7 +5,7 @@ const props = defineProps<{ checkoutUrl?: (plan: 'starter' | 'team' | 'business'
 
 const WORKING_DAYS_PER_YEAR = 21 * 12
 const WEEKS_PER_YEAR = 52
-const SPEEDUP = 1.5
+const SPEEDUP = 2
 const WAITING_SHARE = 1 / 3
 const PRS_PER_DAY = 2
 const RUNS_PER_PR = 2
