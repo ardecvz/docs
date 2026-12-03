@@ -66,8 +66,8 @@ const clip = [
   { kind: 'step', text: '● Baseline: 3:32, all green' },
   { kind: 'step', text: '● Profiling where the time goes...' },
   { kind: 'step', text: '● Checking for known issues...' },
-  { kind: 'step', text: '● Optimizing files, applying best practice fixes...' },
-  { kind: 'step', text: '● Writing a project skill to prevent future slow tests...' },
+  { kind: 'step', text: '● Optimizing files, applying best practices...' },
+  { kind: 'step', text: '● Writing a project skill against slow tests...' },
   { kind: 'done', text: 'Tests 4.6x faster: 3:32 -> 0:46, all green' },
 ]
 const clipStep = ref(0)
@@ -115,7 +115,7 @@ const goToPricing = () => {
 }
 
 const faq = [
-  { q: 'What do I install, and what does it work with?', a: 'Rails apps with RSpec or Minitest, and Claude Code, Codex, Cursor, OpenCode or any other MCP client. TestPro is a private gem from GitHub Packages: after you buy, we email your access token and install steps within one business day. Install it on each developer\'s machine, or in your Gemfile for the whole team. Running test-pro install sets up your agent, and the agent installs anything else it needs.' },
+  { q: 'What do I install, and what does it work with?', a: 'Rails apps with RSpec or Minitest, and Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Copilot CLI or any other MCP client. TestPro is a private gem from GitHub Packages: after you buy, we email your access token and install steps within one business day. Install it on each developer\'s machine, or in your Gemfile for the whole team. Running test-pro install sets up your agent, and the agent installs anything else it needs.' },
   { q: 'Will it break my tests or change my app?', a: 'No test is skipped or removed and no assertion is weakened. Each fix is kept only after the suite passes with it. Fixes stay on the test side: test config, spec support, factories and specs. App code changes only when the app\'s behavior stays the same, for example a setting that applies in tests only, and the summary lists every app change. Tests that already failed before the run are recorded as known failures, and flaky ones are listed in the summary.' },
   { q: 'How long does a run take?', a: 'As long as you allow. Without a budget, the agent gets about 15 times your suite\'s run time, 30 minutes at least, and starts wrapping up at 90% of it. In our benchmark a run took 41 minutes on average.' },
   { q: 'Does my code leave my machine?', a: 'The gem sends nothing anywhere. The whole catalog ships inside the gem, so your agent reads it locally. Your agent\'s model provider sees what it always sees.' },
@@ -207,7 +207,7 @@ const faq = [
   --source &lt;your private URL&gt;
 cd your-app
 test-pro install</code></pre>
-            <p>Sets up Claude Code, Codex, Cursor or OpenCode: the TestPro MCP server and its skill. Or add the gem to your Gemfile for the whole team.</p>
+            <p>Sets up Claude Code, Codex, Cursor, Gemini CLI, OpenCode or Copilot CLI. Or add the gem to your Gemfile for the whole team.</p>
           </div>
           <div class="card">
             <p class="get-step">2. Ask your agent</p>
