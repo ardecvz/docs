@@ -150,7 +150,7 @@ const faq = [
             <p class="hero-note">From $395 a year</p>
           </div>
 
-          <ul class="assurances">
+          <ul class="assurances checks">
             <li>Every test stays green, every assertion kept</li>
             <li>The gem sends nothing anywhere</li>
             <li>Not faster? Full refund on any plan within 14 days</li>
@@ -213,11 +213,12 @@ test-pro install</code></pre>
             <p class="get-step">2. Ask your agent</p>
             <pre class="get-code"><code>&gt; Our test suite is slow.
   Make it faster.</code></pre>
-            <p>The agent checks your code against 40+ known causes of slow Rails tests, runs TestProf's profilers and measures every fix before it keeps it. You set the time budget.</p>
+            <p>The agent checks your code against 40+ known causes of slow Rails tests, runs TestProf's profilers and measures every fix before it keeps it. You set the time budget, it works on its own.</p>
           </div>
           <div class="card">
             <p class="get-step">3. Review the branch</p>
-            <ul class="get-list">
+            <ul class="get-list checks">
+              <li>Faster tests, all still green</li>
               <li>One commit per verified fix</li>
               <li>A summary: before and after times, each fix, flaky tests found, what is left to win</li>
               <li>A decision log: why each fix was kept or declined</li>
@@ -1547,12 +1548,12 @@ test-pro install</code></pre>
   color: var(--vp-c-text-1);
 }
 
-.assurances li {
+.checks li {
   position: relative;
   padding-left: 22px;
 }
 
-.assurances li::before {
+.checks li::before {
   content: "✓";
   position: absolute;
   left: 0;
@@ -1810,7 +1811,7 @@ test-pro install</code></pre>
   color: var(--vp-c-text-2);
 }
 
-.assurances li::before {
+.checks li::before {
   color: var(--vp-c-text-2);
 }
 
