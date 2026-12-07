@@ -3,6 +3,12 @@
 // Cyber week: 50% off the first year until the end of 11 Dec 2026, Pacific time.
 export const PROMO_ENDS_AT = Date.parse('2026-12-12T08:00:00Z')
 
+// Pages start from the promo state at build time, so the browser hydrates the same HTML
+// the server rendered, then switch to the visitor's clock on mount. Starting from the
+// visitor's clock instead leaves the hydrated Buy links with an expired promo code.
+declare const __BUILT_AT__: number
+export const PROMO_ACTIVE_AT_BUILD = __BUILT_AT__ < PROMO_ENDS_AT
+
 export type Plan = 'starter' | 'team' | 'business'
 
 // Yearly prices in USD, as the pricing cards show them.

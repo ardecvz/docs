@@ -44,6 +44,7 @@ export const trackAndFollow = (event: string, e: MouseEvent, options: Options = 
 
 // The top of the funnel: any click on a link to /pro from elsewhere on the site
 // (the nav, the landing card, a guide page), with the page it came from.
+// Links from /pro/thanks back to /pro don't count: those visitors have already bought.
 export const trackLinksToTestPro = () => {
   document.addEventListener(
     'click',
@@ -52,7 +53,7 @@ export const trackLinksToTestPro = () => {
       if (!link) return
       const url = new URL(link.href, window.location.href)
       if (url.origin !== window.location.origin || url.pathname !== '/pro') return
-      if (window.location.pathname === '/pro') return
+      if (window.location.pathname === '/pro' || window.location.pathname.startsWith('/pro/')) return
       track('TestPro Link Clicked', { props: { from: window.location.pathname, to: url.pathname + url.hash } })
     },
     { capture: true },

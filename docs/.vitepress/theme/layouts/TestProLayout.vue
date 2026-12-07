@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import TestProCalculator from '../components/TestProCalculator.vue'
 import { track, trackAndFollow, trackFirstView } from '../analytics'
-import { PROMO_ENDS_AT, type Plan } from '../testproPricing'
+import { PROMO_ACTIVE_AT_BUILD, PROMO_ENDS_AT, type Plan } from '../testproPricing'
 
 const benchResults = [
   { app: 'Mastodon (models)', alone: 3.74, pro: 5.10 },
@@ -41,7 +41,7 @@ const gain = (result: (typeof benchResults)[number]) => `${Math.round((result.pr
 const overAlone = benchResults.map((result) => result.pro / result.alone)
 const percentOver = (ratio: number) => `+${Math.round((ratio - 1) * 100)}%`
 
-const promoActive = ref(Date.now() < PROMO_ENDS_AT)
+const promoActive = ref(PROMO_ACTIVE_AT_BUILD)
 
 onMounted(() => {
   promoActive.value = Date.now() < PROMO_ENDS_AT
@@ -97,8 +97,10 @@ const timerText = computed(() => {
 })
 const CLIP_FALLBACK_MS = 2000
 let clipTimer: number | undefined
+let clipFallback: number | undefined
 
 const playClip = () => {
+  if (prefersReducedMotion()) return
   if (clipTimer !== undefined) return
   clipStep.value = 1
   clipTimer = window.setInterval(() => {
@@ -112,7 +114,7 @@ const play = () => {
   if (prefersReducedMotion()) {
     clipStep.value = clip.length
   } else {
-    window.setTimeout(playClip, CLIP_FALLBACK_MS)
+    clipFallback = window.setTimeout(playClip, CLIP_FALLBACK_MS)
   }
 }
 
@@ -123,6 +125,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', play)
+  window.clearTimeout(clipFallback)
   window.clearInterval(clipTimer)
 })
 

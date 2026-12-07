@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
+import { PROMO_ACTIVE_AT_BUILD, PROMO_ENDS_AT } from '../testproPricing'
 
 const { frontmatter, lang } = useData()
 
@@ -10,9 +11,7 @@ const t = (key: string, fallback: string) => {
 
 const prefix = computed(() => lang.value === 'en' ? '' : `/${lang.value}`)
 
-// Same cyber week deadline as the TestPro page: end of 11 Dec 2026, Pacific time.
-const PROMO_ENDS_AT = Date.parse('2026-12-12T08:00:00Z')
-const promoActive = ref(Date.now() < PROMO_ENDS_AT)
+const promoActive = ref(PROMO_ACTIVE_AT_BUILD)
 onMounted(() => {
   promoActive.value = Date.now() < PROMO_ENDS_AT
 })

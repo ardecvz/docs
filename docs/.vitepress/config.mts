@@ -176,6 +176,8 @@ export default defineConfig({
   ignoreDeadLinks: true,
 
   vite: {
+    // The build time, the same in the server and client bundles (see theme/testproPricing.ts).
+    define: { __BUILT_AT__: JSON.stringify(Date.now()) },
     plugins: [
       llmstxt({
         ignoreFiles: ['pro.md', 'pro/**'],
