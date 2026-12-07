@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { track } from '../analytics'
+import { PRICES, type Plan } from '../testproPricing'
 
-type Plan = 'starter' | 'team' | 'business'
-const props = defineProps<{ checkoutUrl?: (plan: Plan) => string }>()
+const props = defineProps<{ checkoutUrl?: (plan: Plan) => string; promo?: boolean }>()
 const emit = defineEmits<{ checkout: [plan: Plan, event: MouseEvent] }>()
 
 const WORKING_DAYS_PER_YEAR = 21 * 12
@@ -15,10 +15,7 @@ const RUNS_PER_PR = 2
 const RUNNER_PRICE = 0.012
 const RUNNERS = 4
 const STARTER_MAX_DEVELOPERS = 5
-const STARTER_PER_YEAR = 395
 const TEAM_MAX_DEVELOPERS = 20
-const TEAM_PER_YEAR = 995
-const BUSINESS_PER_YEAR = 4900
 
 const developers = ref(20)
 const minutesPerRun = ref(20)
@@ -52,9 +49,10 @@ const runsPerYear = computed(() => developers.value * PRS_PER_DAY * RUNS_PER_PR 
 const ciSaved = computed(() => runsPerYear.value * minutesPerRun.value * RUNNERS * RUNNER_PRICE * savedShare)
 const waitingHours = computed(() => (runsPerYear.value * minutesPerRun.value * savedShare * WAITING_SHARE) / 60)
 const plan = computed(() => {
-  if (developers.value <= STARTER_MAX_DEVELOPERS) return { key: 'starter' as const, name: 'Starter', price: STARTER_PER_YEAR }
-  if (developers.value <= TEAM_MAX_DEVELOPERS) return { key: 'team' as const, name: 'Team', price: TEAM_PER_YEAR }
-  return { key: 'business' as const, name: 'Business', price: BUSINESS_PER_YEAR }
+  const key: Plan = developers.value <= STARTER_MAX_DEVELOPERS ? 'starter' : developers.value <= TEAM_MAX_DEVELOPERS ? 'team' : 'business'
+  const name = { starter: 'Starter', team: 'Team', business: 'Business' }[key]
+  // During the launch the first year costs the launch price, the one the pricing cards show.
+  return { key, name, price: props.promo ? PRICES[key].promo : PRICES[key].regular }
 })
 // Once per page view, the first time a visitor changes an input.
 const stopUseTracking = watch([developers, minutesPerRun], ([team, runMinutes]) => {
@@ -111,7 +109,7 @@ const paybackWeeks = computed(() =>
         <p class="calc-assumptions">
         Assumes {{ plural(developers, 'developer') }} shipping {{ PRS_PER_DAY }} PRs a day with {{ RUNS_PER_PR }} CI runs each, a {{ SPEEDUP }}x faster CI run
         on {{ RUNNERS }} GitHub runners at ${{ RUNNER_PRICE }} a minute, developers waiting for a third of each run,
-        and TestPro {{ plan.name }} at {{ dollars.format(plan.price) }} a year.
+        and TestPro {{ plan.name }} at {{ dollars.format(plan.price) }} {{ props.promo ? 'for the first year' : 'a year' }}.
         </p>
       </details>
 

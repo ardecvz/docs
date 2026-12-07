@@ -2,42 +2,14 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import TestProCalculator from '../components/TestProCalculator.vue'
 import { track, trackAndFollow, trackFirstView } from '../analytics'
-import { PROMO_ACTIVE_AT_BUILD, PROMO_ENDS_AT, type Plan } from '../testproPricing'
-
-const benchResults = [
-  { app: 'Mastodon (models)', alone: 3.74, pro: 5.10 },
-  { app: 'Mastodon (requests)', alone: 2.39, pro: 2.63 },
-  { app: 'Discourse (jobs and integrity)', alone: 2.29, pro: 2.80 },
-  { app: 'Forem (models)', alone: 1.50, pro: 2.18 },
-  { app: 'Forem (admin requests)', alone: 1.96, pro: 3.14 },
-  { app: 'Forem (system specs)', alone: 2.21, pro: 3.42 },
-  { app: 'Redmine 7 (Rails 8.1, unit tests)', alone: 2.11, pro: 3.56 },
-  { app: 'Redmine 5 (Rails 6.1, unit tests)', alone: 1.20, pro: 1.65 },
-  { app: 'Lobsters (whole suite)', alone: 1.17, pro: 1.42 },
-  { app: 'Consul (models)', alone: 1.71, pro: 2.11 },
-  { app: 'HCB (models)', alone: 1.41, pro: 2.33 },
-  { app: 'Evil Martians CRM (whole suite)', alone: 2.95, pro: 5.01 },
-]
+import { PROMO_ACTIVE_AT_BUILD, PROMO_ENDS_AT, rememberCheckout, type Plan } from '../testproPricing'
+import { ahead, benchResults, medianOf, speedups, times } from '../testproBench'
 
 const AXIS_MAX = 6
 const AXIS_MIN = 1
 const ticks = [1, 2, 3, 4, 5, 6]
 const position = (value: number) => `${((value - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * 100}%`
 const span = (value: number) => `${(value / (AXIS_MAX - AXIS_MIN)) * 100}%`
-const times = (value: number, digits = 2) => `${value.toFixed(digits)}x`
-
-const medianOf = (values: number[]) => {
-  const sorted = [...values].sort((a, b) => a - b)
-  const half = sorted.length / 2
-  return sorted.length % 2 ? sorted[Math.floor(half)] : (sorted[half - 1] + sorted[half]) / 2
-}
-const speedups = {
-  alone: benchResults.map((result) => result.alone),
-  pro: benchResults.map((result) => result.pro),
-}
-const ahead = benchResults.filter((result) => result.pro > result.alone)
-const best = benchResults.reduce((top, result) => (result.pro / result.alone > top.pro / top.alone ? result : top))
-const gain = (result: (typeof benchResults)[number]) => `${Math.round((result.pro / result.alone - 1) * 100)}%`
 const overAlone = benchResults.map((result) => result.pro / result.alone)
 const percentOver = (ratio: number) => `+${Math.round((ratio - 1) * 100)}%`
 
@@ -59,9 +31,12 @@ const checkoutUrl = (plan: keyof typeof CHECKOUT) =>
   promoActive.value ? `${CHECKOUT[plan]}?prefilled_promo_code=${PROMO_CODE}` : CHECKOUT[plan]
 
 // Funnel events. Plausible goals and the funnel are set up in the Plausible dashboard.
-const startCheckout = (plan: Plan, position: 'pricing' | 'calculator', e: MouseEvent) =>
+const startCheckout = (plan: Plan, position: 'pricing' | 'calculator', e: MouseEvent) => {
+  rememberCheckout(plan, promoActive.value)
   trackAndFollow('Checkout Started', e, { props: { plan, position, promo: promoActive.value } })
-const bookCall = (topic: 'invoice' | 'sprint' | 'questions') => track('Book Call Clicked', { props: { topic } })
+}
+const bookCall = (topic: 'invoice' | 'sprint', position: 'pricing' | 'sprint' | 'bottom') =>
+  track('Book Call Clicked', { props: { topic, position } })
 const onDisclosureToggle = (e: Event, question: string) => {
   if ((e.target as HTMLDetailsElement).open) track('Question Opened', { props: { question } })
 }
@@ -309,7 +284,7 @@ test-pro install</code></pre>
             <dt>Apps where TestPro wins</dt>
             <dd>
               <span class="stat-value">{{ ahead.length }} of {{ benchResults.length }}</span>
-              <span class="stat-note">up to {{ times(best.pro, 1) }} faster</span>
+              <span class="stat-note">up to {{ times(Math.max(...speedups.pro), 1) }} faster</span>
             </dd>
           </div>
           <div class="stat">
@@ -337,7 +312,7 @@ test-pro install</code></pre>
     <section class="band">
       <div class="inner">
         <h2>What slow tests cost you</h2>
-        <TestProCalculator :checkout-url="checkoutUrl" @checkout="(plan, e) => startCheckout(plan, 'calculator', e)" />
+        <TestProCalculator :checkout-url="checkoutUrl" :promo="promoActive" @checkout="(plan, e) => startCheckout(plan, 'calculator', e)" />
       </div>
     </section>
 
@@ -384,7 +359,7 @@ test-pro install</code></pre>
               <li>Everything in Team</li>
               <li>A review of your first run with the TestProf maintainers</li>
               <li>Private catalog pages for your own slow-test causes</li>
-              <li>Invoice and custom terms: <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20TestPro.%20" target="_blank" rel="noopener" @click="bookCall('invoice')">book a call</a></li>
+              <li>Invoice and custom terms: <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20TestPro.%20" target="_blank" rel="noopener" @click="bookCall('invoice', 'pricing')">book a call</a></li>
             </ul>
           </div>
         </div>
@@ -439,7 +414,7 @@ test-pro install</code></pre>
 
         <div class="sprint-cta">
           <p class="sprint-renewal">After the included year, TestPro renews at $4,900 a year for up to 100 developers, or $9,900 with no cap.</p>
-          <a class="btn btn-brand" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20a%20TestPro%20speedup%20sprint.%20" target="_blank" rel="noopener" @click="bookCall('sprint')">Book a call about a sprint</a>
+          <a class="btn btn-brand" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20a%20TestPro%20speedup%20sprint.%20" target="_blank" rel="noopener" @click="bookCall('sprint', 'sprint')">Book a call about a sprint</a>
         </div>
       </div>
     </section>
@@ -454,7 +429,7 @@ test-pro install</code></pre>
         </details>
         <p class="final-actions">
           <a class="btn btn-brand" href="#pricing" @click.prevent="goToPricing('bottom')">See plans</a>
-          <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20TestPro.%20" target="_blank" rel="noopener" @click="bookCall('questions')">Book a call about a sprint</a>
+          <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20a%20TestPro%20speedup%20sprint.%20" target="_blank" rel="noopener" @click="bookCall('sprint', 'bottom')">Book a call about a sprint</a>
         </p>
       </div>
     </section>

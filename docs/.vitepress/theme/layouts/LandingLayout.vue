@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
-import { PROMO_ACTIVE_AT_BUILD, PROMO_ENDS_AT } from '../testproPricing'
+import { PRICES, PROMO_ACTIVE_AT_BUILD, PROMO_ENDS_AT } from '../testproPricing'
+import { ahead, benchResults, medianOf, speedups, times } from '../testproBench'
 
 const { frontmatter, lang } = useData()
 
@@ -66,15 +67,15 @@ onMounted(() => {
         <dl class="pro-stats">
           <div>
             <dt>Median speed-up</dt>
-            <dd>2.7x <span>vs 2.0x with TestProf alone</span></dd>
+            <dd>{{ times(medianOf(speedups.pro), 1) }} <span>vs {{ times(medianOf(speedups.alone), 1) }} with TestProf alone</span></dd>
           </div>
           <div>
             <dt>Rails apps where TestPro wins</dt>
-            <dd>12 of 12</dd>
+            <dd>{{ ahead.length }} of {{ benchResults.length }}</dd>
           </div>
           <div>
             <dt>Starts at</dt>
-            <dd>$395 <span>a year</span></dd>
+            <dd>${{ PRICES.starter.regular }} <span>a year</span></dd>
           </div>
         </dl>
       </div>
