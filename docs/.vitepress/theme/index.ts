@@ -2,6 +2,8 @@
 import { h } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
+import { inBrowser } from 'vitepress'
+import { trackLinksToTestPro } from './analytics'
 import AvailableSince from './components/AvailableSince.vue'
 import LandingLayout from './layouts/LandingLayout.vue'
 import TestProLayout from './layouts/TestProLayout.vue'
@@ -18,5 +20,6 @@ export default {
     app.component('AvailableSince', AvailableSince)
     app.component('LandingLayout', LandingLayout)
     app.component('TestProLayout', TestProLayout)
+    if (inBrowser) trackLinksToTestPro()
   }
 } satisfies Theme

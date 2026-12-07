@@ -178,7 +178,7 @@ export default defineConfig({
   vite: {
     plugins: [
       llmstxt({
-        ignoreFiles: ['pro.md'],
+        ignoreFiles: ['pro.md', 'pro/**'],
       }),
     ],
   },
@@ -191,6 +191,10 @@ export default defineConfig({
 
   head: [
     ['link', { rel: 'icon', href: '/favicon.ico' }],
+    // Plausible (Martians team, site test-prof.evilmartians.io): cookieless page views on every page,
+    // plus the TestPro funnel events from theme/analytics.ts.
+    ['script', { async: '', src: 'https://plausible.io/js/pa-V4tg8PFmg_DQiRuhPzCHF.js' }],
+    ['script', {}, 'window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()'],
     ['meta', { name: 'theme-color', content: '#a088ad' }],
     ['meta', { property: 'og:title', content: 'TestProf' }],
     ['meta', { property: 'og:description', content: 'Ruby tests profiling and optimization toolbox' }],

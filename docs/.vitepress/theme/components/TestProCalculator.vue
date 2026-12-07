@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { track } from '../analytics'
 
-const props = defineProps<{ checkoutUrl?: (plan: 'starter' | 'team' | 'business') => string }>()
+type Plan = 'starter' | 'team' | 'business'
+const props = defineProps<{ checkoutUrl?: (plan: Plan) => string }>()
+const emit = defineEmits<{ checkout: [plan: Plan, event: MouseEvent] }>()
 
 const WORKING_DAYS_PER_YEAR = 21 * 12
 const WEEKS_PER_YEAR = 52
@@ -53,6 +56,12 @@ const plan = computed(() => {
   if (developers.value <= TEAM_MAX_DEVELOPERS) return { key: 'team' as const, name: 'Team', price: TEAM_PER_YEAR }
   return { key: 'business' as const, name: 'Business', price: BUSINESS_PER_YEAR }
 })
+// Once per page view, the first time a visitor changes an input.
+const stopUseTracking = watch([developers, minutesPerRun], ([team, runMinutes]) => {
+  track('Calculator Used', { props: { team, runMinutes } })
+  stopUseTracking()
+})
+
 const paybackWeeks = computed(() =>
   ciSaved.value >= plan.value.price ? Math.ceil((WEEKS_PER_YEAR * plan.value.price) / ciSaved.value) : null,
 )
@@ -106,7 +115,7 @@ const paybackWeeks = computed(() =>
         </p>
       </details>
 
-      <a v-if="props.checkoutUrl" class="calc-buy" :href="props.checkoutUrl(plan.key)">Buy {{ plan.name }}</a>
+      <a v-if="props.checkoutUrl" class="calc-buy" :href="props.checkoutUrl(plan.key)" @click="emit('checkout', plan.key, $event)">Buy {{ plan.name }}</a>
     </div>
   </div>
 </template>

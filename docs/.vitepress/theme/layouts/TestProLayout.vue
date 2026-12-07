@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import TestProCalculator from '../components/TestProCalculator.vue'
+import { track, trackAndFollow, trackFirstView } from '../analytics'
+import { PROMO_ENDS_AT, type Plan } from '../testproPricing'
 
 const benchResults = [
   { app: 'Mastodon (models)', alone: 3.74, pro: 5.10 },
@@ -39,8 +41,6 @@ const gain = (result: (typeof benchResults)[number]) => `${Math.round((result.pr
 const overAlone = benchResults.map((result) => result.pro / result.alone)
 const percentOver = (ratio: number) => `+${Math.round((ratio - 1) * 100)}%`
 
-// Cyber week: 50% off the first year until the end of 11 Dec 2026, Pacific time.
-const PROMO_ENDS_AT = Date.parse('2026-12-12T08:00:00Z')
 const promoActive = ref(Date.now() < PROMO_ENDS_AT)
 
 onMounted(() => {
@@ -57,6 +57,23 @@ const CHECKOUT = {
 const PROMO_CODE = 'CYBER50'
 const checkoutUrl = (plan: keyof typeof CHECKOUT) =>
   promoActive.value ? `${CHECKOUT[plan]}?prefilled_promo_code=${PROMO_CODE}` : CHECKOUT[plan]
+
+// Funnel events. Plausible goals and the funnel are set up in the Plausible dashboard.
+const startCheckout = (plan: Plan, position: 'pricing' | 'calculator', e: MouseEvent) =>
+  trackAndFollow('Checkout Started', e, { props: { plan, position, promo: promoActive.value } })
+const bookCall = (topic: 'invoice' | 'sprint' | 'questions') => track('Book Call Clicked', { props: { topic } })
+const onDisclosureToggle = (e: Event, question: string) => {
+  if ((e.target as HTMLDetailsElement).open) track('Question Opened', { props: { question } })
+}
+
+const stopViewTracking: Array<() => void> = []
+onMounted(() => {
+  stopViewTracking.push(
+    trackFirstView(document.getElementById('pricing'), 'Pricing Viewed'),
+    trackFirstView(document.getElementById('sprint'), 'Sprint Viewed'),
+  )
+})
+onBeforeUnmount(() => stopViewTracking.forEach((stop) => stop()))
 
 const playing = ref(false)
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -109,7 +126,8 @@ onBeforeUnmount(() => {
   window.clearInterval(clipTimer)
 })
 
-const goToPricing = () => {
+const goToPricing = (position: 'hero' | 'bottom') => {
+  track('See Plans Clicked', { props: { position } })
   document.getElementById('pricing')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   history.replaceState(null, '', '#pricing')
 }
@@ -146,7 +164,7 @@ const faq = [
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn-brand" href="#pricing" @click.prevent="goToPricing">See plans</a>
+            <a class="btn btn-brand" href="#pricing" @click.prevent="goToPricing('hero')">See plans</a>
             <p class="hero-note">From $395 a year</p>
           </div>
 
@@ -300,7 +318,7 @@ test-pro install</code></pre>
           </div>
         </dl>
 
-        <details class="disclosure">
+        <details class="disclosure" @toggle="onDisclosureToggle($event, 'How we measure')">
           <summary>How we measure</summary>
           <div class="disclosure-body">
             <p>
@@ -316,7 +334,7 @@ test-pro install</code></pre>
     <section class="band">
       <div class="inner">
         <h2>What slow tests cost you</h2>
-        <TestProCalculator :checkout-url="checkoutUrl" />
+        <TestProCalculator :checkout-url="checkoutUrl" @checkout="(plan, e) => startCheckout(plan, 'calculator', e)" />
       </div>
     </section>
 
@@ -335,7 +353,7 @@ test-pro install</code></pre>
             <p class="plan-who">Up to 5 developers</p>
             <p class="price"><s v-if="promoActive" class="price-was">$395</s><span class="price-value">{{ promoActive ? '$198' : '$395' }}</span>/year</p>
             <p v-if="promoActive" class="price-then">First year. Then $395/year.</p>
-            <a class="btn btn-alt" :href="checkoutUrl('starter')">Buy Starter</a>
+            <a class="btn btn-alt" :href="checkoutUrl('starter')" @click="startCheckout('starter', 'pricing', $event)">Buy Starter</a>
             <ul>
               <li>Unlimited repos and CI runs</li>
               <li>A project skill that keeps your agents from writing slow tests</li>
@@ -348,7 +366,7 @@ test-pro install</code></pre>
             <p class="plan-who">6 to 20 developers</p>
             <p class="price"><s v-if="promoActive" class="price-was">$995</s><span class="price-value">{{ promoActive ? '$498' : '$995' }}</span>/year</p>
             <p v-if="promoActive" class="price-then">First year. Then $995/year.</p>
-            <a class="btn btn-brand" :href="checkoutUrl('team')">Buy Team</a>
+            <a class="btn btn-brand" :href="checkoutUrl('team')" @click="startCheckout('team', 'pricing', $event)">Buy Team</a>
             <ul>
               <li>Everything in Starter, for a team of up to 20</li>
             </ul>
@@ -358,12 +376,12 @@ test-pro install</code></pre>
             <p class="plan-who">Up to 100 developers</p>
             <p class="price"><s v-if="promoActive" class="price-was">$4,900</s><span class="price-value">{{ promoActive ? '$2,450' : '$4,900' }}</span>/year</p>
             <p v-if="promoActive" class="price-then">First year. Then $4,900/year.</p>
-            <a class="btn btn-alt" :href="checkoutUrl('business')">Buy Business</a>
+            <a class="btn btn-alt" :href="checkoutUrl('business')" @click="startCheckout('business', 'pricing', $event)">Buy Business</a>
             <ul>
               <li>Everything in Team</li>
               <li>A review of your first run with the TestProf maintainers</li>
               <li>Private catalog pages for your own slow-test causes</li>
-              <li>Invoice and custom terms: <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20TestPro.%20" target="_blank" rel="noopener">book a call</a></li>
+              <li>Invoice and custom terms: <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20TestPro.%20" target="_blank" rel="noopener" @click="bookCall('invoice')">book a call</a></li>
             </ul>
           </div>
         </div>
@@ -418,7 +436,7 @@ test-pro install</code></pre>
 
         <div class="sprint-cta">
           <p class="sprint-renewal">After the included year, TestPro renews at $4,900 a year for up to 100 developers, or $9,900 with no cap.</p>
-          <a class="btn btn-brand" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20a%20TestPro%20speedup%20sprint.%20" target="_blank" rel="noopener">Book a call about a sprint</a>
+          <a class="btn btn-brand" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20a%20TestPro%20speedup%20sprint.%20" target="_blank" rel="noopener" @click="bookCall('sprint')">Book a call about a sprint</a>
         </div>
       </div>
     </section>
@@ -427,13 +445,13 @@ test-pro install</code></pre>
     <section class="band">
       <div class="inner narrow">
         <h2>Questions</h2>
-        <details v-for="item in faq" :key="item.q" class="disclosure faq">
+        <details v-for="item in faq" :key="item.q" class="disclosure faq" @toggle="onDisclosureToggle($event, item.q)">
           <summary>{{ item.q }}</summary>
           <div class="disclosure-body"><p>{{ item.a }}</p></div>
         </details>
         <p class="final-actions">
-          <a class="btn btn-brand" href="#pricing" @click.prevent="goToPricing">See plans</a>
-          <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20TestPro.%20" target="_blank" rel="noopener">Book a call about a sprint</a>
+          <a class="btn btn-brand" href="#pricing" @click.prevent="goToPricing('bottom')">See plans</a>
+          <a class="text-link" href="https://cal.com/team/evilmartians/exploration?notes=We%27re%20interested%20in%20TestPro.%20" target="_blank" rel="noopener" @click="bookCall('questions')">Book a call about a sprint</a>
         </p>
       </div>
     </section>
